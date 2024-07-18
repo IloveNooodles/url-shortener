@@ -1,3 +1,7 @@
 fn main() {
-    println!("Hello, world!");
-}
+    println!("Hello,bismil awfawfa!");
+println!("Hello,bismil awfawfa!");
+    println!("Hello,bismil awfawfa!");
+    println!("Hello,bismil awfawfa!");
+    println!("Hello,bismil awfawfa!");
+} 
