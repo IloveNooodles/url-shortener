@@ -1,0 +1,17 @@
+export LIBRARY_PATH := "/opt/homebrew/opt/libiconv/lib:/opt/homebrew/opt/sqlite3/lib:" + env_var_or_default("LIBRARY_PATH", "")
+
+clean:
+  cargo clean
+
+build:
+  cargo build
+
+run:
+  cargo build && cargo run
+
+migrate:
+  diesel migration run
+
+redo-migrate:
+  diesel migration redo
+

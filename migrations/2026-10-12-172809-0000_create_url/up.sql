@@ -1,0 +1,7 @@
+-- Your SQL goes here
+
+CREATE TABLE IF NOT EXISTS url (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  short_url TEXT UNIQUE NOT NULL,
+  long_url TEXT NOT NULL
+);
