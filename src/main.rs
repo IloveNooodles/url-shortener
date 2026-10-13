@@ -1,16 +1,51 @@
-use diesel::{Connection, SqliteConnection};
-use dotenvy::dotenv;
-use std::{env, process::exit};
+use tracing_subscriber::EnvFilter;
 
-fn main() {
-    let _result = match dotenv() {
-        Ok(_) => println!("Success loading env"),
-        Err(_) => {
-            eprintln!("env is not found");
-            exit(1);
-        }
-    };
+use axum::{
+    Json, Router,
+    http::StatusCode,
+    routing::{get, post},
+};
+use tracing::{debug, error, info, instrument, warn};
 
-    let database_url = env::var("DATABASE_URL").expect("DATABASE_URL must be set");
-    let _conn = SqliteConnection::establish(&database_url);
+mod config;
+mod database;
+mod handler;
+mod middleware;
+mod models;
+mod repository;
+mod usecase;
+
+#[tokio::main]
+async fn main() {
+    let app_config = config::load_config();
+
+    tracing_subscriber::fmt()
+        .with_env_filter(
+            EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
+        )
+        .with_target(false) // Hides the internal module path (keeps logs clean)
+        .with_thread_ids(false) // Can turn on if debugging multi-threaded issues
+        .init();
+
+    let shorten_routes = Router::new()
+        .route("/{url}", get(handler::get_url))
+        .route("/data/shorten", post(handler::create_url));
+
+    let api_routes = Router::new().nest("/v1", shorten_routes);
+
+    let app = Router::new()
+        .route("/health", get(handler::health_check))
+        .nest("/api", api_routes);
+
+    let listener =
+        tokio::net::TcpListener::bind(format!("{}:{}", app_config.app_host, app_config.app_port))
+            .await
+            .unwrap();
+
+    debug!(
+        "Start applications at port {}",
+        listener.local_addr().unwrap()
+    );
+
+    let _ = axum::serve(listener, app).await;
 }
