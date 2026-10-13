@@ -22,3 +22,7 @@ rand = "0.10.3"
 # standard crate data is left out
 [dev-dependencies]
 pretty_assertions = "1.4.1"
+
+# Workspaces
+[workspace]
+members = ["frontend"]
