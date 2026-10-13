@@ -2,6 +2,7 @@ use axum::{Json, http::StatusCode, response::IntoResponse};
 use diesel::result::Error as DieselError;
 use serde::Serialize;
 use tracing::{error, warn};
+use url::ParseError;
 
 #[derive(Serialize)]
 struct ErrorBody {
@@ -9,6 +10,8 @@ struct ErrorBody {
 }
 
 pub(crate) enum AppError {
+    InvalidUrl,
+    DuplicateUrl,
     NotFound,
     InternalServerError(String),
 }
@@ -22,9 +25,23 @@ impl From<DieselError> for AppError {
     }
 }
 
+impl From<ParseError> for AppError {
+    fn from(_: ParseError) -> Self {
+        AppError::InvalidUrl
+    }
+}
+
 impl IntoResponse for AppError {
     fn into_response(self) -> axum::response::Response {
         let (status, message) = match self {
+            AppError::InvalidUrl => {
+                warn!("provided url is not correct");
+                (StatusCode::BAD_REQUEST, "invalid url provided")
+            }
+            AppError::DuplicateUrl => {
+                warn!("duplicate url is provided in the database");
+                (StatusCode::BAD_REQUEST, "duplicate url")
+            }
             AppError::NotFound => {
                 warn!("not found");
                 (StatusCode::NOT_FOUND, "not found")

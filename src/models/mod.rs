@@ -5,9 +5,9 @@ use serde::Serialize;
 #[diesel(check_for_backend(sqlite::Sqlite))]
 #[diesel(table_name = crate::schema::shortener)]
 pub struct Shortener {
-    short_url: String,
-    long_url: String,
-    id: i32,
+    pub short_url: String,
+    pub long_url: String,
+    pub id: i32,
 }
 
 #[derive(Insertable)]
