@@ -1,4 +1,4 @@
 -- This file should undo anything in `up.sql`
 
-DROP TABLE IF EXISTS url;
+DROP TABLE IF EXISTS shortener;
 

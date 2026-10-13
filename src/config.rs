@@ -17,7 +17,7 @@ pub fn load_config() -> Config {
             .expect("env DATABASE_URL should be set in .env"),
         app_host: std::env::var("APP_HOST").expect("env APP_HOST should be set in .env"),
         app_port: std::env::var("APP_PORT")
-            .expect("env APP_PORY should be set in .env")
+            .expect("env APP_PORT should be set in .env")
             .parse::<NonZero<u16>>()
             .expect("failed to parse port to 1 - 65536 range"),
         rust_log: std::env::var("RUST_LOG").expect("env RUST_LOG should be set in .env"),

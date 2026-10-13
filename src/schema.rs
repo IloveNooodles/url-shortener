@@ -1,8 +1,8 @@
 // @generated automatically by Diesel CLI.
 
 diesel::table! {
-    url (id) {
-        id -> Nullable<Integer>,
+    shortener (id) {
+        id -> Integer,
         short_url -> Text,
         long_url -> Text,
     }

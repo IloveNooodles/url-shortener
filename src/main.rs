@@ -13,6 +13,7 @@ mod handler;
 mod middleware;
 mod models;
 mod repository;
+mod schema;
 mod usecase;
 
 #[tokio::main]
@@ -26,6 +27,9 @@ async fn main() {
         .with_target(false) // Hides the internal module path (keeps logs clean)
         .with_thread_ids(false) // Can turn on if debugging multi-threaded issues
         .init();
+
+    let mut db = database::connect_database(&app_config);
+    let mut r = repository::Repository::new(&mut db);
 
     let shorten_routes = Router::new()
         .route("/{url}", get(handler::get_url))
