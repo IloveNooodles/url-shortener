@@ -1,7 +1,7 @@
 use yew::prelude::*;
 
 #[derive(Properties, PartialEq)]
-pub struct LinkCardProps {
+pub struct CardProps {
     pub slug: AttrValue,
     pub title: AttrValue,
     pub url: AttrValue,
@@ -11,7 +11,7 @@ pub struct LinkCardProps {
 }
 
 #[component]
-pub fn LinkCard(props: &LinkCardProps) -> Html {
+pub fn Card(props: &CardProps) -> Html {
     html! {
         <a class="link-card" href={props.url.clone()}>
             <div class="flex items-start justify-between gap-4">
