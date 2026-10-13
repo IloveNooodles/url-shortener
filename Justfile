@@ -9,7 +9,13 @@ clean:
 build:
   cargo build
 
-run:
+build-release:
+  cargo build --release
+
+build-docker:
+  docker build
+
+run: migrate
   cargo build && cargo run
 
 migrate:

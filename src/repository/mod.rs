@@ -13,19 +13,8 @@ impl<'a> Repository<'a> {
         Self { conn }
     }
 
-    pub(crate) fn list_shortener(&mut self) -> Vec<Shortener> {
-        shortener
-            .select(Shortener::as_select())
-            .load(self.conn)
-            .expect("error query from db")
-    }
-
-    pub(crate) fn get_shortener(&mut self, shortener_id: i32) -> Shortener {
-        shortener
-            .filter(id.eq(shortener_id))
-            .select(Shortener::as_select())
-            .first(self.conn)
-            .expect("shortener data not found")
+    pub(crate) fn list_shortener(&mut self) -> QueryResult<Vec<Shortener>> {
+        shortener.select(Shortener::as_select()).load(self.conn)
     }
 
     pub(crate) fn get_shortener_by_code(&mut self, code: &str) -> QueryResult<Shortener> {

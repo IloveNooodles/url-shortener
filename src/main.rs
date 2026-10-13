@@ -34,14 +34,15 @@ async fn main() {
     };
 
     let shorten_routes = Router::new()
-        .route("/{short_code}", get(handler::get_url))
-        .route("/data/shorten", post(handler::create_url));
+        .route("/shorten", get(handler::list_url))
+        .route("/shorten", post(handler::create_url));
 
     let api_routes = Router::new().nest("/v1", shorten_routes);
 
     let app = Router::new()
         .route("/health", get(handler::health_check))
         .nest("/api", api_routes)
+        .route("/{short_code}", get(handler::get_url))
         .with_state(app_state);
 
     let listener =
