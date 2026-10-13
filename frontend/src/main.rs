@@ -1,12 +1,7 @@
-use yew::prelude::*;
-
-#[component]
-fn App() -> Html {
-    html! {
-        <h1>{ "Hello World" }</h1>
-    }
-}
+mod create;
+mod index;
+mod link_card;
 
 fn main() {
-    yew::Renderer::<App>::new().render();
+    yew::Renderer::<index::App>::new().render();
 }

@@ -24,3 +24,6 @@ migrate:
 redo-migrate:
   diesel migration redo
 
+dev-frontend:
+  cd frontend && trunk serve --open
+

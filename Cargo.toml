@@ -11,7 +11,9 @@ diesel = { version = "2.3.14", features = [
   "sqlite",
   "returning_clauses_for_sqlite_3_35",
   "r2d2",
+  "chrono",
 ] }
+chrono = { version = "0.4.45", features = ["serde"] }
 serde = { version = "1.0.229", features = ["derive"] }
 tokio = { version = "1.53.2", features = ["full"] }
 tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
