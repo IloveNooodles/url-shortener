@@ -11,8 +11,8 @@ pub struct Shortener {
     pub long_url: String,
     pub click: i32,
     pub title: String,
-    pub created_at: Option<NaiveDateTime>,
-    pub updated_at: Option<NaiveDateTime>,
+    pub created_at: NaiveDateTime,
+    pub updated_at: NaiveDateTime,
 }
 
 #[derive(Insertable)]
@@ -20,16 +20,15 @@ pub struct Shortener {
 pub struct NewShortener<'a> {
     pub short_url: &'a str,
     pub long_url: &'a str,
-    pub created_at: NaiveDateTime,
-    pub updated_at: NaiveDateTime,
+    pub title: &'a str,
 }
 
 impl std::fmt::Display for Shortener {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         write!(
             f,
-            "id: {}, short_url: {}, long_url: {}",
-            self.id, self.short_url, self.long_url
+            "id: {}, short_url: {}, long_url: {}, click: {}, updated_at: {}",
+            self.id, self.short_url, self.long_url, self.click, self.updated_at
         )
     }
 }

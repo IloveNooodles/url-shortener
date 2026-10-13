@@ -1,3 +1,4 @@
+use diesel::dsl::count;
 use diesel::prelude::*;
 use diesel::{SelectableHelper, SqliteConnection};
 
@@ -24,14 +25,27 @@ impl<'a> Repository<'a> {
             .first(self.conn)
     }
 
-    pub(crate) fn create_shortener(&mut self, s_url: &str, l_url: &str) -> QueryResult<Shortener> {
+    pub(crate) fn create_shortener(
+        &mut self,
+        s_url: &str,
+        l_url: &str,
+        t: &str,
+    ) -> QueryResult<Shortener> {
         let new_shortener = NewShortener {
             short_url: s_url,
             long_url: l_url,
+            title: t,
         };
 
         diesel::insert_into(shortener)
             .values(&new_shortener)
+            .returning(Shortener::as_returning())
+            .get_result(self.conn)
+    }
+
+    pub(crate) fn update_click_count(&mut self, s: Shortener) -> QueryResult<Shortener> {
+        diesel::update(shortener.filter(id.eq(s.id)))
+            .set((click.eq(s.click), updated_at.eq(s.updated_at)))
             .returning(Shortener::as_returning())
             .get_result(self.conn)
     }

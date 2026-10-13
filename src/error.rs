@@ -14,6 +14,7 @@ pub(crate) enum AppError {
     DuplicateUrl,
     NotFound,
     InternalServerError(String),
+    TitleEmpty,
 }
 
 impl From<DieselError> for AppError {
@@ -45,6 +46,10 @@ impl IntoResponse for AppError {
             AppError::NotFound => {
                 warn!("not found");
                 (StatusCode::NOT_FOUND, "not found")
+            }
+            AppError::TitleEmpty => {
+                warn!("title is empty");
+                (StatusCode::BAD_REQUEST, "title is empty")
             }
             AppError::InternalServerError(reason) => {
                 error!(%reason, "request failed");

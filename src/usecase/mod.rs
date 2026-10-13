@@ -1,6 +1,6 @@
-use diesel::QueryResult;
+use chrono::Utc;
 use rand::distr::{Alphanumeric, SampleString};
-use url::{ParseError, Url};
+use url::Url;
 
 use crate::{error::AppError, models::Shortener, repository::Repository};
 
@@ -13,7 +13,12 @@ impl<'usecase, 'db> Usecase<'usecase, 'db> {
         Self { repository }
     }
 
-    pub fn create_shortener(&mut self, s_url: &str, l_url: &str) -> Result<Shortener, AppError> {
+    pub fn create_shortener(
+        &mut self,
+        s_url: &str,
+        l_url: &str,
+        t: &str,
+    ) -> Result<Shortener, AppError> {
         let parsed_url = match Url::parse(l_url) {
             Ok(url) => url,
             Err(e) => return Err(AppError::from(e)),
@@ -21,6 +26,10 @@ impl<'usecase, 'db> Usecase<'usecase, 'db> {
 
         if !matches!(parsed_url.scheme(), "http" | "https") {
             return Err(AppError::InvalidUrl);
+        }
+
+        if t.trim().is_empty() {
+            return Err(AppError::TitleEmpty);
         }
 
         // Generate
@@ -33,7 +42,10 @@ impl<'usecase, 'db> Usecase<'usecase, 'db> {
 
         // try generate first
 
-        let status = match self.repository.create_shortener(&supplied_short_url, l_url) {
+        let status = match self
+            .repository
+            .create_shortener(&supplied_short_url, l_url, t)
+        {
             Ok(res) => Ok(res),
             Err(e) => Err(e),
         };
@@ -45,7 +57,10 @@ impl<'usecase, 'db> Usecase<'usecase, 'db> {
         // try 5 times
         for _ in 1..5 {
             supplied_short_url = Alphanumeric.sample_string(&mut rand::rng(), 7);
-            match self.repository.create_shortener(&supplied_short_url, l_url) {
+            match self
+                .repository
+                .create_shortener(&supplied_short_url, l_url, t)
+            {
                 Ok(res) => return Ok(res),
                 Err(_) => continue,
             };
@@ -57,8 +72,16 @@ impl<'usecase, 'db> Usecase<'usecase, 'db> {
     }
 
     pub fn get_shortener_by_code(&mut self, code: &str) -> Result<Shortener, AppError> {
+        let mut s = match self.repository.get_shortener_by_code(code) {
+            Ok(res) => res,
+            Err(e) => return Err(AppError::from(e)),
+        };
+
+        // update click count
+        s.updated_at = Utc::now().naive_utc();
+        s.click = s.click + 1;
         self.repository
-            .get_shortener_by_code(code)
+            .update_click_count(s)
             .map_err(|e| AppError::from(e))
     }
 

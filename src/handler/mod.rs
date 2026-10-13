@@ -18,6 +18,7 @@ pub async fn health_check() -> &'static str {
 pub struct CreateUrlRequest {
     short_url: Option<String>,
     long_url: String,
+    title: String,
 }
 
 pub async fn create_url(
@@ -31,7 +32,11 @@ pub async fn create_url(
             .map_err(|error| AppError::InternalServerError(error.to_string()))?;
         let mut repository = Repository::new(&mut conn);
         let mut usecase = Usecase::new(&mut repository);
-        Ok(usecase.create_shortener(&input.short_url.as_deref().unwrap_or(""), &input.long_url)?)
+        Ok(usecase.create_shortener(
+            &input.short_url.as_deref().unwrap_or(""),
+            &input.long_url,
+            &input.title,
+        )?)
     })
     .await
     .map_err(|error| AppError::InternalServerError(error.to_string()))??;
