@@ -1,19 +1,20 @@
 use tracing_subscriber::EnvFilter;
 
 use axum::{
-    Json, Router,
-    http::StatusCode,
+    Router,
     routing::{get, post},
 };
-use tracing::{debug, error, info, instrument, warn};
+use tracing::debug;
 
 mod config;
 mod database;
+mod error;
 mod handler;
 mod middleware;
 mod models;
 mod repository;
 mod schema;
+mod state;
 mod usecase;
 
 #[tokio::main]
@@ -28,18 +29,20 @@ async fn main() {
         .with_thread_ids(false) // Can turn on if debugging multi-threaded issues
         .init();
 
-    let mut db = database::connect_database(&app_config);
-    let mut r = repository::Repository::new(&mut db);
+    let app_state = state::AppState {
+        db_pool: database::connect_database(&app_config),
+    };
 
     let shorten_routes = Router::new()
-        .route("/{url}", get(handler::get_url))
+        .route("/{short_code}", get(handler::get_url))
         .route("/data/shorten", post(handler::create_url));
 
     let api_routes = Router::new().nest("/v1", shorten_routes);
 
     let app = Router::new()
         .route("/health", get(handler::health_check))
-        .nest("/api", api_routes);
+        .nest("/api", api_routes)
+        .with_state(app_state);
 
     let listener =
         tokio::net::TcpListener::bind(format!("{}:{}", app_config.app_host, app_config.app_port))

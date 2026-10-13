@@ -1,6 +1,7 @@
 use diesel::{Queryable, Selectable, prelude::Insertable, sqlite};
+use serde::Serialize;
 
-#[derive(Queryable, Selectable)]
+#[derive(Queryable, Selectable, Serialize)]
 #[diesel(check_for_backend(sqlite::Sqlite))]
 #[diesel(table_name = crate::schema::shortener)]
 pub struct Shortener {
