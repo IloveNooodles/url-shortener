@@ -1,7 +1,14 @@
 use crate::config;
-use diesel::{Connection, SqliteConnection};
+use diesel::{
+    SqliteConnection,
+    r2d2::{ConnectionManager, Pool},
+};
 
-pub fn connect_database(config: &config::Config) -> SqliteConnection {
-    SqliteConnection::establish(&config.database_url)
+pub(crate) type DbPool = Pool<ConnectionManager<SqliteConnection>>;
+
+pub fn connect_database(config: &config::Config) -> DbPool {
+    let manager = ConnectionManager::<SqliteConnection>::new(&config.database_url);
+    Pool::builder()
+        .build(manager)
         .expect("failed to connect to sqlite3 database")
 }
