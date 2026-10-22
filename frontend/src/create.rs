@@ -1,22 +1,27 @@
 use yew::prelude::*;
+use yew_router::hooks::use_navigator;
+
+use crate::Route;
 
 #[derive(Properties, PartialEq)]
-pub struct CreateLinkProps {
-    pub on_back: Callback<MouseEvent>,
-}
+pub struct CreateLinkProps {}
 
 #[component]
 pub fn CreateLink(props: &CreateLinkProps) -> Html {
     let prevent_submit = Callback::from(|event: SubmitEvent| event.prevent_default());
+    let navigator = use_navigator().unwrap();
+    let onclick = Callback::from(move |_| {
+        navigator.push(&Route::Index);
+    });
 
     html! {
         <main class="mx-auto max-w-3xl px-5 py-7 sm:px-8 lg:py-10">
             <header class="flex items-center justify-between">
-                <button class="brand flex items-center gap-3" type="button" onclick={props.on_back.clone()} aria-label="Back to links">
+                <button class="brand flex items-center gap-3 cursor-pointer" type="button" aria-label="Back to links" onclick={onclick.clone()}>
                     <span class="brand-mark" aria-hidden="true">{"↗"}</span>
                     <span class="text-xl font-bold tracking-tight">{"shortly"}</span>
                 </button>
-                <button class="text-sm font-medium text-slate-500 hover:text-slate-900" type="button" onclick={props.on_back.clone()}>
+                <button class="text-sm font-medium text-slate-500 hover:text-slate-900 cursor-pointer" type="button" onclick={onclick.clone()} >
                     {"← Back to links"}
                 </button>
             </header>
@@ -36,8 +41,8 @@ pub fn CreateLink(props: &CreateLinkProps) -> Html {
                     <label class="form-label mt-7" for="link-title">{"Link name "}<span class="font-normal text-slate-400">{"(optional)"}</span></label>
                     <input class="form-input" id="link-title" name="title" type="text" placeholder="e.g. Summer campaign" maxlength="80" />
                     <div class="mt-8 flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end">
-                        <button class="cancel-button" type="button" onclick={props.on_back.clone()}>{"Cancel"}</button>
-                        <button class="submit-button" type="submit">{"Create link "}<span aria-hidden="true">{"→"}</span></button>
+                        <button class="cancel-button cursor-pointer" type="button" {onclick} >{"Cancel"}</button>
+                        <button class="submit-button cursor-pointer" type="submit">{"Create link "}<span aria-hidden="true">{"→"}</span></button>
                     </div>
                 </form>
             </section>

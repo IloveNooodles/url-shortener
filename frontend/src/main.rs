@@ -1,25 +1,32 @@
+use yew::functional::*;
 use yew::prelude::*;
+use yew_router::prelude::*;
 
 mod card;
 mod create;
 mod index;
 
+#[derive(Clone, Routable, PartialEq)]
+pub enum Route {
+    #[at("/")]
+    Index,
+    #[at("/link/shorten")]
+    Shorten,
+}
+
+fn switch(routes: Route) -> Html {
+    match routes {
+        Route::Index => html! { <index::Dashboard />},
+        Route::Shorten => html! { <create::CreateLink />},
+    }
+}
+
 #[component]
 pub fn App() -> Html {
-    let show_create = use_state(|| false);
-
-    if *show_create {
-        let on_back = {
-            let show_create = show_create.clone();
-            Callback::from(move |_| show_create.set(false))
-        };
-        html! { <create::CreateLink {on_back} /> }
-    } else {
-        let on_create = {
-            let show_create = show_create.clone();
-            Callback::from(move |_| show_create.set(true))
-        };
-        html! { <index::Dashboard {on_create} /> }
+    html! {
+        <BrowserRouter>
+            <Switch<Route> render={switch} />
+        </BrowserRouter>
     }
 }
 fn main() {

@@ -20,6 +20,9 @@ tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
 tracing = { version = "0.1.44", features = ["attributes"] }
 url = "2.5.8"
 rand = "0.10.3"
+http = { version = "1.5.0" }
+tower-http = { version = "0.7.1", features = ["trace", "cors"] }
+tower = { version = "0.5.3" }
 
 # standard crate data is left out
 [dev-dependencies]
