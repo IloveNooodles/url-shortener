@@ -1,0 +1,58 @@
+{
+  "info": {
+    "_postman_id": "ec38e518-b22b-44ae-9eba-301ef7b05847",
+    "name": "URL Shortener",
+    "description": "Requests for the URL Shortener API. Import this Postman Collection v2.1 file into Bruno.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000"
+    },
+    {
+      "key": "shortCode",
+      "value": "rust-demo"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Create Shortener",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"short_url\": \"{{shortCode}}\",\n  \"long_url\": \"https://www.rust-lang.org/\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/v1/data/shorten"
+      }
+    },
+    {
+      "name": "Get Shortener",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/{{shortCode}}"
+      }
+    }
+  ]
+}
