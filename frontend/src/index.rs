@@ -1,22 +1,11 @@
 use gloo_net::http::Request;
-use serde::Deserialize;
 use yew::prelude::*;
 use yew_router::prelude::*;
 
-use crate::{Route, card::Card};
+use crate::{Route, card::Card, model::Link};
 
 #[derive(Properties, PartialEq)]
 pub struct DashboardProps {}
-
-#[derive(Deserialize)]
-pub struct Link {
-    pub id: i32,
-    pub short_url: String,
-    pub long_url: String,
-    pub click: i32,
-    pub title: String,
-    pub updated_at: String,
-}
 
 #[component]
 pub fn Dashboard(props: &DashboardProps) -> Html {
