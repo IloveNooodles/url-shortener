@@ -345,6 +345,7 @@ dependencies = [
 name = "frontend"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "gloo-net 0.7.0",
  "js-sys",
  "serde",

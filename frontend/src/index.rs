@@ -27,14 +27,16 @@ pub fn Dashboard(props: &DashboardProps) -> Html {
         navigator.push(&Route::Shorten);
     });
 
-    wasm_bindgen_futures::spawn_local(async move || {
-        let url = "http://0.0.0.0:3001/api/v1/shorten";
-        let response = Request::get(url).send().await;
+    let link_for_effect = link_state.clone();
+    use_effect_with((), move |_| {
+        wasm_bindgen_futures::spawn_local(async move {
+            let url = "/api/v1/shorten";
+            let response = Request::get(url).send().await;
 
-        match response {
-            Ok(res) => link_state.set(res.json().await.unwrap_or_default()),
-            Err(e) => _,
-        }
+            if let Ok(res) = response {
+                link_for_effect.set(res.json().await.unwrap_or_default());
+            };
+        })
     });
 
     html! {
@@ -55,7 +57,7 @@ pub fn Dashboard(props: &DashboardProps) -> Html {
                     <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
                         <div>
                             <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{"Links"}</h1>
-                            <p class="mt-2 text-slate-500">{"Create, organize, and track your short links."}</p>
+                            <p class="mt-1 text-slate-500">{"Create, organize, and track your short links."}</p>
                         </div>
                         <button class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700" type="button" {onclick}>
                             <span class="text-lg leading-none" aria-hidden="true">{"+"}</span>{"Create link"}
@@ -70,12 +72,18 @@ pub fn Dashboard(props: &DashboardProps) -> Html {
                         <p class="mt-1 text-xs text-slate-400">{"Tags are placeholders for now."}</p>
                     </div>
                     <div class="link-grid" aria-live="polite">
-                        <Card slug="summer-sale" title="Summer sale" url="https://example.com/summer-collection" clicks="3,482" date="Oct 12, 2026" tag="Marketing" />
-                        <Card slug="product-launch" title="Product launch" url="https://example.com/blog/new-product-launch" clicks="2,156" date="Oct 10, 2026" tag="Product" />
-                        <Card slug="newsletter-oct" title="October newsletter" url="https://example.com/newsletter/october" clicks="1,893" date="Oct 08, 2026" tag="Email" />
-                        <Card slug="our-story" title="Our story" url="https://example.com/about/our-story" clicks="987" date="Oct 05, 2026" tag="Social" />
+                        {for link_state.iter().map(|link| html! {
+                            <Card
+                                slug={link.short_url.clone()}
+                                title={link.title.clone()}
+                                url={link.long_url.clone()}
+                                clicks={link.click.to_string()}
+                                date={link.updated_at.clone()}
+                                tag="Marketing"
+                            />
+                        })}
                     </div>
-                    <div class="border-t border-slate-100 px-5 py-4 text-sm sm:px-6"><span class="text-slate-500">{"Showing 4 of 4 links"}</span></div>
+                    <div class="border-t border-slate-100 px-5 py-4 text-sm sm:px-6"><span class="text-slate-500">{format!("Showing {} of {} links", link_state.len(), link_state.len())}</span></div>
                 </section>
                 <footer class="py-7 text-center text-xs text-slate-400">{"© 2026 Shortly · Muhammad Garebaldhie"}</footer>
             </main>
