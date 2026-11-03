@@ -3,8 +3,10 @@ use yew::prelude::*;
 use yew_router::prelude::*;
 
 mod card;
+mod constant;
 mod create;
 mod index;
+mod model;
 
 #[derive(Clone, Routable, PartialEq)]
 pub enum Route {

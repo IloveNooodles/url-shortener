@@ -15,7 +15,6 @@ pub struct Link {
     pub long_url: String,
     pub click: i32,
     pub title: String,
-    pub created_at: String,
     pub updated_at: String,
 }
 
@@ -74,12 +73,13 @@ pub fn Dashboard(props: &DashboardProps) -> Html {
                     <div class="link-grid" aria-live="polite">
                         {for link_state.iter().map(|link| html! {
                             <Card
+                                key={link.id.to_string()}
                                 slug={link.short_url.clone()}
                                 title={link.title.clone()}
                                 url={link.long_url.clone()}
                                 clicks={link.click.to_string()}
                                 date={link.updated_at.clone()}
-                                tag="Marketing"
+                                tag="Shortener"
                             />
                         })}
                     </div>

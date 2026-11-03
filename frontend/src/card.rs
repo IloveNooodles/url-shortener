@@ -1,6 +1,8 @@
 use chrono::NaiveDateTime;
 use yew::prelude::*;
 
+use crate::constant::{BACKEND_URL, FRONTEND_BASE_URL};
+
 #[derive(Properties, PartialEq)]
 pub struct CardProps {
     pub slug: AttrValue,
@@ -17,10 +19,13 @@ pub fn Card(props: &CardProps) -> Html {
         .unwrap()
         .format("%A, %B %-d, %Y")
         .to_string();
+
+    let redirect_url = format!("{}/{}", BACKEND_URL, props.slug.clone());
+
     html! {
-        <a class="link-card" href={props.url.clone()}>
+        <a class="link-card" href={redirect_url}>
             <div class="flex items-start justify-between gap-4">
-                <div class="min-w-0"><span class="short-link">{"shr.tly/"}{props.slug.clone()}</span><span class="link-tag">{props.tag.clone()}</span></div>
+                <div class="min-w-0"><span class="short-link">{format!("{}/{}", FRONTEND_BASE_URL, props.slug.clone())}</span><span class="link-tag">{props.tag.clone()}</span></div>
                 <span class="card-arrow" aria-hidden="true">{"↗"}</span>
             </div>
             <p class="card-title">{props.title.clone()}</p>

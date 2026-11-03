@@ -9,6 +9,7 @@ gloo-net = "0.7.0"
 web-sys = { version = "0.3.106", features = [
   "console",
   "HtmlElement",
+  "SubmitEvent",
   "MouseEvent",
   "DomRect",
 ] }
