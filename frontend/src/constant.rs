@@ -1,4 +1,4 @@
-pub const BACKEND_URL: &str = match option_env!("BACKEND_BASE_URL") {
+pub const BACKEND_URL: &str = match option_env!("BACKEND_URL") {
     Some(value) => value,
     None => "http://localhost:3001",
 };
