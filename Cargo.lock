@@ -348,6 +348,7 @@ dependencies = [
  "chrono",
  "gloo-net 0.7.0",
  "js-sys",
+ "pretty_assertions",
  "serde",
  "wasm-bindgen",
  "wasm-bindgen-futures",
