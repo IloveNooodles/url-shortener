@@ -1,5 +1,6 @@
 use crate::{
-    database::SqliteStore, error::AppError, models::Shortener, state::AppState, usecase::Usecase,
+    database::SqliteStore, error::AppError, models::shortener::Model, state::AppState,
+    usecase::shortener::Usecase,
 };
 use axum::{
     Json,
@@ -24,9 +25,9 @@ pub struct CreateUrlRequest {
 pub async fn create_url(
     State(state): State<AppState>,
     Json(input): Json<CreateUrlRequest>,
-) -> Result<Json<Shortener>, AppError> {
+) -> Result<Json<Model>, AppError> {
     let pool = state.db_pool.clone();
-    let result = tokio::task::spawn_blocking(move || -> Result<Shortener, AppError> {
+    let result = tokio::task::spawn_blocking(move || -> Result<Model, AppError> {
         let mut conn = pool
             .get()
             .map_err(|error| AppError::InternalServerError(error.to_string()))?;
@@ -44,9 +45,9 @@ pub async fn create_url(
     Ok(Json(result))
 }
 
-pub async fn list_url(State(state): State<AppState>) -> Result<Json<Vec<Shortener>>, AppError> {
+pub async fn list_url(State(state): State<AppState>) -> Result<Json<Vec<Model>>, AppError> {
     let pool = state.db_pool.clone();
-    let result = tokio::task::spawn_blocking(move || -> Result<Vec<Shortener>, AppError> {
+    let result = tokio::task::spawn_blocking(move || -> Result<Vec<Model>, AppError> {
         let mut conn = pool
             .get()
             .map_err(|error| AppError::InternalServerError(error.to_string()))?;
@@ -65,7 +66,7 @@ pub async fn get_url(
     Path(short_code): Path<String>,
 ) -> Result<Redirect, AppError> {
     let pool = state.db_pool.clone();
-    let result = tokio::task::spawn_blocking(move || -> Result<Shortener, AppError> {
+    let result = tokio::task::spawn_blocking(move || -> Result<Model, AppError> {
         let mut conn = pool
             .get()
             .map_err(|error| AppError::InternalServerError(error.to_string()))?;

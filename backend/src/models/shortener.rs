@@ -2,10 +2,10 @@ use chrono::NaiveDateTime;
 use diesel::{Queryable, Selectable, prelude::Insertable, sqlite};
 use serde::Serialize;
 
-#[derive(Queryable, Selectable, Serialize)]
+#[derive(Clone, Queryable, Selectable, Serialize)]
 #[diesel(check_for_backend(sqlite::Sqlite))]
 #[diesel(table_name = crate::schema::shortener)]
-pub struct Shortener {
+pub struct Model {
     pub id: i32,
     pub short_url: String,
     pub long_url: String,
@@ -23,7 +23,7 @@ pub struct NewShortener<'a> {
     pub title: &'a str,
 }
 
-impl std::fmt::Display for Shortener {
+impl std::fmt::Display for Model {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         write!(
             f,

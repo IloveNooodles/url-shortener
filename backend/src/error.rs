@@ -4,13 +4,14 @@ use serde::Serialize;
 use tracing::{error, warn};
 use url::ParseError;
 
-use crate::repository::RepoError;
+use crate::repository::shortener::RepoError;
 
 #[derive(Serialize)]
 struct ErrorBody {
     error: &'static str,
 }
 
+#[derive(Debug)]
 pub(crate) enum AppError {
     InvalidUrl,
     DuplicateUrl,

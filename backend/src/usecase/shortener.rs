@@ -2,13 +2,13 @@ use chrono::Utc;
 use rand::distr::{Alphanumeric, SampleString};
 use url::Url;
 
-use crate::{error::AppError, models::Shortener, repository::ShortenerRepository};
+use crate::{error::AppError, models::shortener::Model, repository::shortener::Repository};
 
-pub(crate) struct Usecase<R: ShortenerRepository> {
+pub(crate) struct Usecase<R: Repository> {
     repository: R,
 }
 
-impl<R: ShortenerRepository> Usecase<R> {
+impl<R: Repository> Usecase<R> {
     pub fn new(repository: R) -> Self {
         Self { repository }
     }
@@ -18,7 +18,7 @@ impl<R: ShortenerRepository> Usecase<R> {
         s_url: &str,
         l_url: &str,
         t: &str,
-    ) -> Result<Shortener, AppError> {
+    ) -> Result<Model, AppError> {
         let parsed_url = match Url::parse(l_url) {
             Ok(url) => url,
             Err(e) => return Err(AppError::from(e)),
@@ -71,7 +71,7 @@ impl<R: ShortenerRepository> Usecase<R> {
         )))
     }
 
-    pub fn get_shortener_by_code(&mut self, code: &str) -> Result<Shortener, AppError> {
+    pub fn get_shortener_by_code(&mut self, code: &str) -> Result<Model, AppError> {
         let mut s = match self.repository.get_shortener_by_code(code) {
             Ok(res) => res,
             Err(e) => return Err(AppError::from(e)),
@@ -85,7 +85,7 @@ impl<R: ShortenerRepository> Usecase<R> {
             .map_err(AppError::from)
     }
 
-    pub fn list_shortener(&mut self) -> Result<Vec<Shortener>, AppError> {
+    pub fn list_shortener(&mut self) -> Result<Vec<Model>, AppError> {
         self.repository.list_shortener().map_err(AppError::from)
     }
 }

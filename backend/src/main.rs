@@ -2,11 +2,8 @@ use axum::{
     Router,
     routing::{get, post},
 };
-use http::Method;
 use tower::ServiceBuilder;
-use tower_http::{cors::Any, cors::CorsLayer, trace::TraceLayer};
 use tracing::debug;
-use tracing_subscriber::EnvFilter;
 
 mod config;
 mod database;
@@ -22,41 +19,28 @@ mod usecase;
 #[tokio::main]
 async fn main() {
     let app_config = config::load_config();
-
-    tracing_subscriber::fmt()
-        .with_env_filter(
-            EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
-        )
-        .with_target(false) // Hides the internal module path (keeps logs clean)
-        .with_thread_ids(false) // Can turn on if debugging multi-threaded issues
-        .init();
-
     let app_state = state::AppState {
         db_pool: database::connect_database(&app_config),
     };
 
+    middleware::tracing_subscriber::init();
+
     let shorten_routes = Router::new()
-        .route("/shorten", get(handler::list_url))
-        .route("/shorten", post(handler::create_url));
+        .route("/shorten", get(handler::shortener::list_url))
+        .route("/shorten", post(handler::shortener::create_url));
 
     let api_routes = Router::new().nest("/v1", shorten_routes);
 
-    // middleware
-    let cors = CorsLayer::new()
-        // allow `GET` and `POST` when accessing the resource
-        .allow_methods([Method::GET, Method::POST])
-        // allow requests from any origin
-        .allow_origin(Any)
-        .allow_headers(Any);
-
-    let trace = TraceLayer::new_for_http();
-
     // App
     let app = Router::new()
-        .route("/health", get(handler::health_check))
+        .route("/health", get(handler::health::check))
         .nest("/api", api_routes)
-        .route("/{short_code}", get(handler::get_url))
-        .layer(ServiceBuilder::new().layer(trace).layer(cors))
+        .route("/{short_code}", get(handler::shortener::get_url))
+        .layer(
+            ServiceBuilder::new()
+                .layer(middleware::trace::layer())
+                .layer(middleware::cors::layer()),
+        )
         .with_state(app_state);
 
     let listener =
