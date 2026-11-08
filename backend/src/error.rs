@@ -4,6 +4,8 @@ use serde::Serialize;
 use tracing::{error, warn};
 use url::ParseError;
 
+use crate::repository::RepoError;
+
 #[derive(Serialize)]
 struct ErrorBody {
     error: &'static str,
@@ -22,6 +24,16 @@ impl From<DieselError> for AppError {
         match value {
             DieselError::NotFound => AppError::NotFound,
             other => AppError::InternalServerError(other.to_string()),
+        }
+    }
+}
+
+impl From<RepoError> for AppError {
+    fn from(value: RepoError) -> Self {
+        match value {
+            RepoError::NotFound => AppError::NotFound,
+            RepoError::Conflict => AppError::DuplicateUrl,
+            RepoError::Unavailable(reason) => AppError::InternalServerError(reason),
         }
     }
 }

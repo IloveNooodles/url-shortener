@@ -82,12 +82,10 @@ impl<R: ShortenerRepository> Usecase<R> {
         s.click = s.click + 1;
         self.repository
             .update_click_count(s)
-            .map_err(|e| AppError::from(e))
+            .map_err(AppError::from)
     }
 
     pub fn list_shortener(&mut self) -> Result<Vec<Shortener>, AppError> {
-        self.repository
-            .list_shortener()
-            .map_err(|e| AppError::from(e))
+        self.repository.list_shortener().map_err(AppError::from)
     }
 }
