@@ -1,3 +1,4 @@
+use chrono::Utc;
 use diesel::SelectableHelper;
 use diesel::prelude::*;
 use diesel::result::{DatabaseErrorKind, Error as DieselError};
@@ -26,9 +27,8 @@ impl From<DieselError> for RepoError {
 
 pub trait Repository {
     fn list_shortener(&mut self) -> Result<Vec<Model>, RepoError>;
-    fn get_shortener_by_code(&mut self, code: &str) -> Result<Model, RepoError>;
     fn create_shortener(&mut self, s_url: &str, l_url: &str, t: &str) -> Result<Model, RepoError>;
-    fn update_click_count(&mut self, s: Model) -> Result<Model, RepoError>;
+    fn record_click(&mut self, s: &str) -> Result<Model, RepoError>;
 }
 
 impl<'a> Repository for SqliteStore<'a> {
@@ -36,14 +36,6 @@ impl<'a> Repository for SqliteStore<'a> {
         shortener
             .select(Model::as_select())
             .load(self.conn)
-            .map_err(RepoError::from)
-    }
-
-    fn get_shortener_by_code(&mut self, code: &str) -> Result<Model, RepoError> {
-        shortener
-            .filter(short_url.eq(code))
-            .select(Model::as_select())
-            .first(self.conn)
             .map_err(RepoError::from)
     }
 
@@ -61,9 +53,9 @@ impl<'a> Repository for SqliteStore<'a> {
             .map_err(RepoError::from)
     }
 
-    fn update_click_count(&mut self, s: Model) -> Result<Model, RepoError> {
-        diesel::update(shortener.filter(id.eq(s.id)))
-            .set((click.eq(s.click), updated_at.eq(s.updated_at)))
+    fn record_click(&mut self, code: &str) -> Result<Model, RepoError> {
+        diesel::update(shortener.filter(short_url.eq(code)))
+            .set((click.eq(click + 1), updated_at.eq(Utc::now().naive_utc())))
             .returning(Model::as_returning())
             .get_result(self.conn)
             .map_err(RepoError::from)

@@ -1,4 +1,3 @@
-use chrono::Utc;
 use rand::distr::{Alphanumeric, SampleString};
 use url::Url;
 
@@ -42,17 +41,14 @@ impl<R: Repository> Usecase<R> {
 
         // try generate first
 
-        let status = match self
+        match self
             .repository
             .create_shortener(&supplied_short_url, l_url, t)
         {
-            Ok(res) => Ok(res),
-            Err(e) => Err(e),
+            Ok(res) => return Ok(res),
+            Err(_) if !generate_short_url => return Err(AppError::DuplicateUrl),
+            Err(_) => {}
         };
-
-        if !generate_short_url && !status.is_ok() {
-            return Err(AppError::DuplicateUrl);
-        }
 
         // try 5 times
         for _ in 1..5 {
@@ -72,17 +68,7 @@ impl<R: Repository> Usecase<R> {
     }
 
     pub fn get_shortener_by_code(&mut self, code: &str) -> Result<Model, AppError> {
-        let mut s = match self.repository.get_shortener_by_code(code) {
-            Ok(res) => res,
-            Err(e) => return Err(AppError::from(e)),
-        };
-
-        // update click count
-        s.updated_at = Utc::now().naive_utc();
-        s.click = s.click + 1;
-        self.repository
-            .update_click_count(s)
-            .map_err(AppError::from)
+        self.repository.record_click(code).map_err(AppError::from)
     }
 
     pub fn list_shortener(&mut self) -> Result<Vec<Model>, AppError> {

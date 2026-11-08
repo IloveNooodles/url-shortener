@@ -39,6 +39,18 @@ impl From<RepoError> for AppError {
     }
 }
 
+impl From<diesel::r2d2::PoolError> for AppError {
+    fn from(value: diesel::r2d2::PoolError) -> Self {
+        AppError::InternalServerError(value.to_string())
+    }
+}
+
+impl From<tokio::task::JoinError> for AppError {
+    fn from(value: tokio::task::JoinError) -> Self {
+        AppError::InternalServerError(value.to_string())
+    }
+}
+
 impl From<ParseError> for AppError {
     fn from(_: ParseError) -> Self {
         AppError::InvalidUrl
