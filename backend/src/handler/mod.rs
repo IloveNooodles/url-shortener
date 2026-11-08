@@ -1,5 +1,5 @@
 use crate::{
-    error::AppError, models::Shortener, repository::Repository, state::AppState, usecase::Usecase,
+    database::SqliteStore, error::AppError, models::Shortener, state::AppState, usecase::Usecase,
 };
 use axum::{
     Json,
@@ -30,8 +30,8 @@ pub async fn create_url(
         let mut conn = pool
             .get()
             .map_err(|error| AppError::InternalServerError(error.to_string()))?;
-        let mut repository = Repository::new(&mut conn);
-        let mut usecase = Usecase::new(&mut repository);
+        let sqlite_store = SqliteStore::new(&mut conn);
+        let mut usecase = Usecase::new(sqlite_store);
         Ok(usecase.create_shortener(
             &input.short_url.as_deref().unwrap_or(""),
             &input.long_url,
@@ -50,8 +50,8 @@ pub async fn list_url(State(state): State<AppState>) -> Result<Json<Vec<Shortene
         let mut conn = pool
             .get()
             .map_err(|error| AppError::InternalServerError(error.to_string()))?;
-        let mut repository = Repository::new(&mut conn);
-        let mut usecase = Usecase::new(&mut repository);
+        let sqlite_store = SqliteStore::new(&mut conn);
+        let mut usecase = Usecase::new(sqlite_store);
         Ok(usecase.list_shortener()?)
     })
     .await
@@ -69,8 +69,8 @@ pub async fn get_url(
         let mut conn = pool
             .get()
             .map_err(|error| AppError::InternalServerError(error.to_string()))?;
-        let mut repository = Repository::new(&mut conn);
-        let mut usecase = Usecase::new(&mut repository);
+        let sqlite_store = SqliteStore::new(&mut conn);
+        let mut usecase = Usecase::new(sqlite_store);
         Ok(usecase.get_shortener_by_code(&short_code)?)
     })
     .await

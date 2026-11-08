@@ -29,3 +29,5 @@ rustc-ice-*.txt
 
 # cargo mutants mutation testing data
 **/mutants.out*/
+
+graphify*

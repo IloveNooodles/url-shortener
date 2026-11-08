@@ -2,14 +2,14 @@ use chrono::Utc;
 use rand::distr::{Alphanumeric, SampleString};
 use url::Url;
 
-use crate::{error::AppError, models::Shortener, repository::Repository};
+use crate::{error::AppError, models::Shortener, repository::ShortenerRepository};
 
-pub(crate) struct Usecase<'usecase, 'db> {
-    repository: &'usecase mut Repository<'db>,
+pub(crate) struct Usecase<R: ShortenerRepository> {
+    repository: R,
 }
 
-impl<'usecase, 'db> Usecase<'usecase, 'db> {
-    pub fn new(repository: &'usecase mut Repository<'db>) -> Self {
+impl<R: ShortenerRepository> Usecase<R> {
+    pub fn new(repository: R) -> Self {
         Self { repository }
     }
 
