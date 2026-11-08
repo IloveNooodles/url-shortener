@@ -75,3 +75,60 @@ impl<R: Repository> Usecase<R> {
         self.repository.list_shortener().map_err(AppError::from)
     }
 }
+
+#[cfg(test)]
+mod test {
+    use super::*;
+    use crate::database::memory::InMemoryStore;
+
+    #[test]
+    fn rejects_non_http_scheme() {
+        let mut usecase = Usecase::new(InMemoryStore::default());
+        let result = usecase.create_shortener("", "ftp://example.com", "example");
+        assert!(matches!(result, Err(AppError::InvalidUrl)))
+    }
+
+    #[test]
+    fn creates_exactly_one_row_for_a_generated_slug() {
+        let mut usecase = Usecase::new(InMemoryStore::default());
+        let created = usecase
+            .create_shortener("", "https://example.com", "Example")
+            .unwrap();
+        assert_eq!(created.short_url.len(), 7);
+        assert_eq!(created.click, 0);
+        assert_eq!(usecase.list_shortener().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn supplied_duplicate_slug_is_a_duplicate_url_error() {
+        let mut store = InMemoryStore::default();
+        store
+            .create_shortener("taken", "https://a.example", "A")
+            .unwrap();
+        let mut usecase = Usecase::new(store);
+        let result = usecase.create_shortener("taken", "https://b.example", "B");
+        assert!(matches!(result, Err(AppError::DuplicateUrl)));
+    }
+
+    #[test]
+    fn click_increments_and_missing_code_is_not_found() {
+        let mut store = InMemoryStore::default();
+        store
+            .create_shortener("abc", "https://example.com", "Example")
+            .unwrap();
+        let mut usecase = Usecase::new(store);
+        assert_eq!(usecase.get_shortener_by_code("abc").unwrap().click, 1);
+        assert_eq!(usecase.get_shortener_by_code("abc").unwrap().click, 2);
+        assert!(matches!(
+            usecase.get_shortener_by_code("missing"),
+            Err(AppError::NotFound)
+        ));
+    }
+
+    #[test]
+    fn rejects_empty_title() {
+        let mut usecase = Usecase::new(InMemoryStore::default());
+        let result = usecase.create_shortener("", "https://example.com", "   ");
+        assert!(matches!(result, Err(AppError::TitleEmpty)));
+    }
+}

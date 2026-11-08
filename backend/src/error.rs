@@ -1,5 +1,4 @@
 use axum::{Json, http::StatusCode, response::IntoResponse};
-use diesel::result::Error as DieselError;
 use serde::Serialize;
 use tracing::{error, warn};
 use url::ParseError;
@@ -18,15 +17,6 @@ pub(crate) enum AppError {
     NotFound,
     InternalServerError(String),
     TitleEmpty,
-}
-
-impl From<DieselError> for AppError {
-    fn from(value: DieselError) -> Self {
-        match value {
-            DieselError::NotFound => AppError::NotFound,
-            other => AppError::InternalServerError(other.to_string()),
-        }
-    }
 }
 
 impl From<RepoError> for AppError {

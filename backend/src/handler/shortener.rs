@@ -16,7 +16,7 @@ pub struct CreateUrlRequest {
     title: String,
 }
 
-pub async fn with_usecase<T, F>(state: &AppState, work: F) -> Result<T, AppError>
+async fn with_usecase<T, F>(state: &AppState, work: F) -> Result<T, AppError>
 where
     T: Send + 'static,
     F: FnOnce(&mut Usecase<SqliteStore<'_>>) -> Result<T, AppError> + Send + 'static,
@@ -36,7 +36,7 @@ pub async fn create_url(
 ) -> Result<Json<Model>, AppError> {
     let result = with_usecase(&state, move |usecase| {
         usecase.create_shortener(
-            &input.short_url.as_deref().unwrap_or(""),
+            &input.short_url.as_deref().unwrap_or_default(),
             &input.long_url,
             &input.title,
         )
@@ -61,5 +61,5 @@ pub async fn get_url(
     })
     .await?;
 
-    Ok(Redirect::temporary(&result.long_url.to_string()))
+    Ok(Redirect::temporary(&result.long_url))
 }

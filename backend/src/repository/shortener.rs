@@ -1,12 +1,8 @@
-use chrono::Utc;
-use diesel::SelectableHelper;
-use diesel::prelude::*;
 use diesel::result::{DatabaseErrorKind, Error as DieselError};
 
-use crate::database::SqliteStore;
-use crate::models::shortener::{Model, NewShortener};
-use crate::schema::shortener::dsl::*;
+use crate::models::shortener::Model;
 
+#[derive(Debug)]
 pub enum RepoError {
     NotFound,
     Conflict,
@@ -29,35 +25,4 @@ pub trait Repository {
     fn list_shortener(&mut self) -> Result<Vec<Model>, RepoError>;
     fn create_shortener(&mut self, s_url: &str, l_url: &str, t: &str) -> Result<Model, RepoError>;
     fn record_click(&mut self, s: &str) -> Result<Model, RepoError>;
-}
-
-impl<'a> Repository for SqliteStore<'a> {
-    fn list_shortener(&mut self) -> Result<Vec<Model>, RepoError> {
-        shortener
-            .select(Model::as_select())
-            .load(self.conn)
-            .map_err(RepoError::from)
-    }
-
-    fn create_shortener(&mut self, s_url: &str, l_url: &str, t: &str) -> Result<Model, RepoError> {
-        let new_shortener = NewShortener {
-            short_url: s_url,
-            long_url: l_url,
-            title: t,
-        };
-
-        diesel::insert_into(shortener)
-            .values(&new_shortener)
-            .returning(Model::as_returning())
-            .get_result(self.conn)
-            .map_err(RepoError::from)
-    }
-
-    fn record_click(&mut self, code: &str) -> Result<Model, RepoError> {
-        diesel::update(shortener.filter(short_url.eq(code)))
-            .set((click.eq(click + 1), updated_at.eq(Utc::now().naive_utc())))
-            .returning(Model::as_returning())
-            .get_result(self.conn)
-            .map_err(RepoError::from)
-    }
 }
