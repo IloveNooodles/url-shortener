@@ -1,0 +1,9 @@
+.git
+target
+**/target
+**/*.DS_Store
+.vibe-wise
+graphify-out
+**/.env
+backend/url_shortener.db
+frontend/dist

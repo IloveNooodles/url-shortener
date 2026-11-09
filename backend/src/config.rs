@@ -10,7 +10,7 @@ pub(crate) struct Config {
 }
 
 pub fn load_config() -> Config {
-    dotenvy::dotenv().ok().expect(".env folder is not found");
+    dotenvy::dotenv().ok();
 
     Config {
         database_url: std::env::var("DATABASE_URL")
