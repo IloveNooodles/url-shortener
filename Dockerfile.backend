@@ -1,15 +1,15 @@
 # Base
-FROM rust:nightly-2026-11-02-bookworm as chef
+FROM rust:1.99.1-trixie AS chef
 WORKDIR /app
 RUN cargo install cargo-chef --locked
 
 # Planner
-FROM chef as planner
+FROM chef AS planner
 COPY . .
 RUN cargo chef prepare --recipe-path recipe.json --bin url-shortener
 
 # Builder
-FROM chef as builder
+FROM chef AS builder
 RUN apt-get update \
   && apt-get install -y --no-install-recommends pkg-config libsqlite3-dev \
   && rm -rf /var/lib/apt/lists/*
@@ -24,19 +24,19 @@ RUN cargo build --release -p url-shortener
 
 # Runtime
 # FROM gcr.io/distroless/cc-debian13:nonroot as base
-FROM debian:bookworm-slim as base
+FROM debian:trixie-slim AS runtime
 
 RUN apt-get update \
   && apt-get install -y --no-install-recommends libsqlite3-0 ca-certificates \
-  && rm -rf /var/lib/apt/lists/* 
+  && rm -rf /var/lib/apt/lists/*
 
-RUN useradd --create-home --user-group app
+RUN useradd --create-home --user-group --uid 10001 app
 
 WORKDIR /app
 
-COPY --from=build /app/target/release/url-shortener ./
-COPY --from=build /usr/local/cargo/bin/diesel /usr/local/bin/diesel
-COPY --from=build /app/backend/migrations ./migrations
+COPY --from=builder /app/target/release/url-shortener ./
+COPY --from=builder /usr/local/cargo/bin/diesel /usr/local/bin/diesel
+COPY --from=builder /app/backend/migrations ./migrations
 
 ENV DATABASE_URL=/data/url_shortener.db \
   APP_HOST=0.0.0.0 \
@@ -44,9 +44,9 @@ ENV DATABASE_URL=/data/url_shortener.db \
   RUST_LOG=info
 
 RUN mkdir -p /data && chown -R app:app /data /app
-USER app
+USER 10001
 
 EXPOSE 3001
 VOLUME ["/data"]
 
-CMD ["sh","-c", "diesel migration run && exec ./url-shortener"]
+CMD ["sh", "-c", "diesel migration run && exec ./url-shortener"]

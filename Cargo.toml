@@ -1,16 +1,10 @@
 # Workspaces
-cargo-features = ["codegen-backend"]
-
 [workspace]
 resolver = "3"
 members = ["frontend", "backend"]
 
 [profile.dev]
 debug = "line-tables-only"
-
-[profile.backend-dev]
-inherits = "dev"
-codegen-backend = "cranelift"
 
 [profile.release]
 lto = "thin"
