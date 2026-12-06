@@ -1,5 +1,5 @@
 # Base
-FROM rust:1.99.1-trixie AS chef
+FROM rust:1.100-trixie AS chef
 WORKDIR /app
 RUN cargo install cargo-chef --locked
 
@@ -15,8 +15,7 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/*
 
 COPY --from=planner /app/recipe.json recipe.json
-RUN cargo chef cook --release --recipe-path recipe.json -p url-shortener
-RUN cargo install diesel_cli --no-default-features --features sqlite --locked
+RUN cargo chef cook --release --recipe-path recipe.json -p url-shortener && cargo install diesel_cli --no-default-features --features sqlite --locked
 
 COPY backend ./backend
 RUN cargo build --release -p url-shortener
