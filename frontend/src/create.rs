@@ -4,7 +4,7 @@ use web_sys::{HtmlInputElement, Url};
 use yew::prelude::*;
 use yew_router::hooks::use_navigator;
 
-use crate::{Route, constant::BACKEND_URL, model::Link};
+use crate::{Route, constant::BACKEND_URL, model::Link, page_layout::PageLayout};
 
 #[derive(Properties, PartialEq)]
 pub struct CreateLinkProps {}
@@ -109,21 +109,14 @@ pub fn CreateLink(props: &CreateLinkProps) -> Html {
     };
 
     html! {
-        <main class="mx-auto max-w-3xl px-5 py-7 sm:px-8 lg:py-10">
-            <header class="flex items-center justify-between">
-                <button class="brand flex items-center gap-3 cursor-pointer" type="button" aria-label="Back to links" onclick={onclick.clone()}>
-                    <span class="brand-mark" aria-hidden="true">{"↗"}</span>
-                    <span class="text-xl font-bold tracking-tight">{"shortly"}</span>
-                </button>
-                <button class="text-sm font-medium text-slate-500 hover:text-slate-900 cursor-pointer" type="button" onclick={onclick.clone()} >
-                    {"← Back to links"}
-                </button>
-            </header>
-            <section class="mt-12">
-                <p class="text-sm font-semibold text-indigo-600">{"LINK MANAGEMENT"}</p>
-                <h1 class="mt-2 text-3xl font-bold tracking-tight">{"Create a short link"}</h1>
-                <p class="mt-2 text-slate-500">{"Give your long URL a clean, memorable address."}</p>
-                <form class="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8" onsubmit={submit_link}>
+        <PageLayout>
+            <div class="create-page">
+                <button class="back-link" type="button" onclick={onclick.clone()}>{"← Back to links"}</button>
+            <section class="create-section">
+                <p class="eyebrow">{"New link"}</p>
+                <h1 class="create-title">{"Create a short link"}</h1>
+                <p class="sub">{"Give your long URL a clean, memorable address."}</p>
+                <form class="create-form" onsubmit={submit_link}>
                     <label class="form-label" for="destination-url">{"Destination URL"}</label>
                     <input ref={long_url_ref} class="form-input" id="destination-url" name="url" type="url" placeholder="https://example.com/your-long-link" required={true} />
                     <p class="form-help">{"Paste the full address, including https://"}</p>
@@ -151,6 +144,7 @@ pub fn CreateLink(props: &CreateLinkProps) -> Html {
                     }
                 }
             </section>
-        </main>
+            </div>
+        </PageLayout>
     }
 }

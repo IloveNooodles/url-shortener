@@ -7,6 +7,7 @@ mod constant;
 mod create;
 mod index;
 mod model;
+mod page_layout;
 
 #[derive(Clone, Routable, PartialEq)]
 pub enum Route {

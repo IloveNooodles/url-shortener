@@ -2,80 +2,92 @@ use gloo_net::http::Request;
 use yew::prelude::*;
 use yew_router::prelude::*;
 
-use crate::{Route, card::Card, model::Link};
-
-#[derive(Properties, PartialEq)]
-pub struct DashboardProps {}
+use crate::{Route, card::Card, model::Link as ShortLink, page_layout::PageLayout};
 
 #[component]
-pub fn Dashboard(props: &DashboardProps) -> Html {
-    let link_state: UseStateHandle<Vec<Link>> = use_state(|| vec![]);
-    let navigator = use_navigator().unwrap();
-    let onclick = Callback::from(move |e| {
-        navigator.push(&Route::Shorten);
-    });
-
+pub fn Dashboard() -> Html {
+    let link_state = use_state(|| None::<Vec<ShortLink>>);
     let link_for_effect = link_state.clone();
+
     use_effect_with((), move |_| {
         wasm_bindgen_futures::spawn_local(async move {
-            let url = "/api/v1/shorten";
-            let response = Request::get(url).send().await;
-
-            if let Ok(res) = response {
-                link_for_effect.set(res.json().await.unwrap_or_default());
-            };
-        })
+            if let Ok(res) = Request::get("/api/v1/shorten").send().await {
+                link_for_effect.set(Some(res.json().await.unwrap_or_default()));
+            }
+        });
     });
 
+    let body = match (*link_state).as_ref() {
+        None => html! {
+            <div class="empty">
+                <span class="empty-mark" aria-hidden="true">{"…"}</span>
+                <p class="empty-title">{"Loading links"}</p>
+                <p class="empty-text">{"Fetching your short links."}</p>
+            </div>
+        },
+        Some(links) if links.is_empty() => html! {
+            <div class="empty">
+                <span class="empty-mark" aria-hidden="true">{"↗"}</span>
+                <p class="empty-title">{"No links yet"}</p>
+                <p class="empty-text">{"Create your first short link and it will show up here."}</p>
+                <Link<Route> to={Route::Shorten} classes="btn btn-primary">{"Create link"}</Link<Route>>
+            </div>
+        },
+        Some(links) => html! {
+            <div class="link-grid" aria-live="polite">
+                {for links.iter().map(|link| html! {
+                    <Card
+                        key={link.id.to_string()}
+                        slug={link.short_url.clone()}
+                        title={link.title.clone()}
+                        url={link.long_url.clone()}
+                        clicks={link.click.to_string()}
+                        date={link.updated_at.clone()}
+                    />
+                })}
+            </div>
+        },
+    };
+
+    let meta = match (*link_state).as_ref() {
+        Some(links) => {
+            let links_count = links.len();
+            let click_count: i32 = links.iter().map(|link| link.click).sum();
+            format!(
+                "{} {} · {} {}",
+                links_count,
+                if links_count == 1 { "link" } else { "links" },
+                click_count,
+                if click_count == 1 { "click" } else { "clicks" }
+            )
+        }
+        None => "Loading…".to_string(),
+    };
+
     html! {
-        <div class="min-h-screen lg:grid lg:grid-cols-[248px_1fr]">
-            <aside class="sidebar hidden border-r border-slate-200 bg-white px-5 py-7 lg:flex lg:flex-col">
-                <a class="brand flex items-center gap-3 px-2" href="#" aria-label="Shortly home">
-                    <span class="brand-mark" aria-hidden="true">{"↗"}</span>
-                    <span class="text-xl font-bold tracking-tight">{"shortly"}</span>
-                </a>
-            </aside>
+        <PageLayout>
+            <header class="page-head enter">
+                <div>
+                    <p class="eyebrow">{"Your workspace"}</p>
+                    <h1>{"Your links"}</h1>
+                    <p class="sub">{"Shorten a URL. Share it anywhere. See who clicks."}</p>
+                </div>
+                <Link<Route> to={Route::Shorten} classes="btn btn-primary">
+                    <span class="arrow" aria-hidden="true">{"+"}</span>{"Create link"}
+                </Link<Route>>
+            </header>
 
-            <main class="mx-auto w-full max-w-7xl px-5 py-7 sm:px-8 lg:px-10 lg:py-10">
-                <header class="lg:hidden">
-                    <div class="flex items-center gap-3"><span class="brand-mark" aria-hidden="true">{"↗"}</span><span class="text-lg font-bold">{"shortly"}</span></div>
-                </header>
+            <section class="panel enter enter-2" aria-labelledby="links-title">
+                <div class="panel-head">
+                    <div>
+                        <h2 class="panel-title" id="links-title">{"All links"}</h2>
+                        <p class="panel-meta">{ meta }</p>
+                    </div>
+                </div>
+                { body }
+            </section>
 
-                <section class="mt-10" id="links">
-                    <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-                        <div>
-                            <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{"Links"}</h1>
-                            <p class="mt-1 text-slate-500">{"Create, organize, and track your short links."}</p>
-                        </div>
-                        <button class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700" type="button" {onclick}>
-                            <span class="text-lg leading-none" aria-hidden="true">{"+"}</span>{"Create link"}
-                        </button>
-                    </div>
-                </section>
-
-                <section class="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="recent-links-title">
-                    <div class="border-b border-slate-100 px-5 py-5 sm:px-6">
-                        <h2 class="text-base font-semibold" id="recent-links-title">{"Your links"}</h2>
-                        <p class="mt-1 text-sm text-slate-500">{"Manage and monitor your shortened URLs."}</p>
-                        <p class="mt-1 text-xs text-slate-400">{"Tags are placeholders for now."}</p>
-                    </div>
-                    <div class="link-grid" aria-live="polite">
-                        {for link_state.iter().map(|link| html! {
-                            <Card
-                                key={link.id.to_string()}
-                                slug={link.short_url.clone()}
-                                title={link.title.clone()}
-                                url={link.long_url.clone()}
-                                clicks={link.click.to_string()}
-                                date={link.updated_at.clone()}
-                                tag="Shortener"
-                            />
-                        })}
-                    </div>
-                    <div class="border-t border-slate-100 px-5 py-4 text-sm sm:px-6"><span class="text-slate-500">{format!("Showing {} of {} links", link_state.len(), link_state.len())}</span></div>
-                </section>
-                <footer class="py-7 text-center text-xs text-slate-400">{"© 2026 Shortly · Muhammad Garebaldhie"}</footer>
-            </main>
-        </div>
+            <footer class="foot">{"© 2026 Shortly · Muhammad Garebaldhie"}</footer>
+        </PageLayout>
     }
 }
