@@ -2,15 +2,20 @@
 FROM rust:1.100-trixie AS chef
 WORKDIR /app
 
-# Install system dependencies and Trunk
+# Install system dependencies
 RUN apt-get update && apt-get install -y \
   pkg-config \
   libssl-dev \
   curl \
   && rm -rf /var/lib/apt/lists/*
 
-# Install wasm32 target and Trunk
-RUN rustup target add wasm32-unknown-unknown && cargo install --locked trunk cargo-chef
+# cargo-chef installs quickly; Trunk is prebuilt because compiling it needs several GB
+ARG TRUNK_VERSION=0.22.2
+RUN cargo install --locked cargo-chef@0.1.78 \
+ && curl -L --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh | bash \
+ && cargo binstall --no-confirm "trunk@${TRUNK_VERSION}" \
+ && rustup target add wasm32-unknown-unknown \
+ && trunk --version && cargo chef --version
 
 # Planner
 FROM chef AS planner
@@ -20,7 +25,7 @@ RUN cargo chef prepare --recipe-path recipe.json --bin frontend
 # Builder
 FROM chef AS builder
 COPY --from=planner /app/recipe.json recipe.json
-RUN cargo chef cook --release --recipe-path recipe.json -p frtonend --target wasm32-unknown-unknown
+RUN cargo chef cook --release --recipe-path recipe.json -p frontend --target wasm32-unknown-unknown
 
 COPY frontend ./frontend
 
