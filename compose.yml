@@ -1,0 +1,35 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: shortener-backend
+    ports:
+      - 3001:3001
+    volumes:
+      - ./data:/data
+    environment:
+      APP_HOST: 0.0.0.0
+      APP_PORT: 3001
+      DATABASE_URL: /data/url_shortener.db
+      RUST_LOG: debug
+    networks:
+      - backend
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        BACKEND_URL: http://localhost:3001
+        FRONTEND_BASE_URL: http://localhost:3000
+    container_name: shortener-frontend
+    ports:
+      - 3000:80
+    depends_on:
+      - backend
+    networks:
+      - backend
+
+networks:
+  backend:

@@ -31,3 +31,6 @@ rustc-ice-*.txt
 **/mutants.out*/
 
 graphify*
+
+# docker compose 
+data
