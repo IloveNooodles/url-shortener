@@ -1,8 +1,18 @@
 # URL Shortener
 
-A URL shortener with a Rust API and a Yew frontend. Create links with generated or custom short codes, browse saved links, and track how often each link is opened.
+<table>
+  <tr>
+    <td> 
+      <img width="1360" height="806" alt="image" src="https://github.com/user-attachments/assets/1e331d01-0ac9-40ce-8a78-3b9639dada41" />
+    </td>
+    <td>
+        <img width="1337" height="815" alt="image" src="https://github.com/user-attachments/assets/18a0cd8d-81d9-40ef-a5d9-238b331ff47d" />
+      </td>
+   </tr> 
+</table>
 
-The backend uses Axum, Diesel, and SQLite. The frontend compiles to WebAssembly with Trunk and uses Tailwind CSS.
+
+A URL shortener with a Rust API and a Yew frontend and Web Assembly. The backend uses Axum, Diesel, and SQLite. The frontend compiles to WebAssembly with Trunk and uses Tailwind CSS.
 
 ## Run locally
 
